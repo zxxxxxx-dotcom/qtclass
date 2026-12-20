@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom'
+
 import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { getLesson, publishedLessonsOf, type LessonBlock } from '../models/lesson'
@@ -9,6 +10,25 @@ import { PayError, consumeLesson, formatMoney, getLessonQuote, type Product } fr
 // 一键复制：剪贴板不可用时只回退成「请长按复制」，不假装成功
 function CopyBox({ label, text }: { label: string; text: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'manual'>('idle')
+  const navigate = useNavigate()
+const location = useLocation()
+
+const handleBack = () => {
+  // 判断：有上一条历史记录，正常返回
+  if (window.history.length > 1) {
+    navigate(-1)
+  } else {
+    // 直链直接打开，跳课程详情页
+    if (lesson?.course) {
+      // 优先用项目 routes 里定义好的路径，不要硬写
+      navigate(ROUTE_PATHS.courseDetail(lesson.course.name))
+    } else {
+      // 兜底
+      navigate(-1)
+    }
+  }
+}
+
 
   async function copy() {
     try {
